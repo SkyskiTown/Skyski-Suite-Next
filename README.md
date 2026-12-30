@@ -27,7 +27,7 @@
 - [Skyski-Shared-Email](https://github.com/SkyskiTown/Skyski-Suite-Next/tree/archive/Skyski-Shared-Email/main)
 - [完整 Git 备份、发布附件和历史 CI 记录](https://github.com/SkyskiTown/Skyski-Suite-Next/tree/archive/migration-index/legacy-index)
 
-四个公开旧库共 16 个原始分支及 16 个版本标签的内容已验证归档。13 个轻量标签为命名空间标签，3 个原始注释标签保存在可完整还原的 Git bundle 中，另有对应版本分支。历史代码与发布附件不是当前正式发行版；旧仓库的链接可能失效。私有 Skyski-Console 不在迁移范围内。
+四个公开旧库共 16 个原始分支及 16 个版本标签的内容已验证归档。13 个轻量标签为命名空间标签，3 个原始注释标签保存在可完整还原的 Git bundle 中，另有对应版本分支。历史代码与发布附件不是当前正式发行版。2026-12-31，四个原公开仓库在归档校验及用户确认后已删除；原仓库的 Actions 链接失效，保存的是历史文档及 27 次引用的 CI 结论，不含原仓库 Secrets 或完整原始日志。私有 Skyski-Console 继续保留。
 
 ## 验收与开发
 
