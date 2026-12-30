@@ -7,4 +7,4 @@
 - [开发状态与精确来源](https://github.com/SkyskiTown/Skyski-Suite-Next/blob/develop/docs/MERGE-STATUS.md)
 - [GitHub Actions 联调记录](https://github.com/SkyskiTown/Skyski-Suite-Next/actions)
 
-在联合验收、生产部署验收通过之前，不把开发分支称为正式发行版本。原项目仓库暂时保留。登录密钥、账号凭据、真实数据与 Token 不得提交。
+2026-12-30：新合并代码的第二轮 CI 共 12 个工作流，11 个通过（[三组件真实 HTTPS 联调](https://github.com/SkyskiTown/Skyski-Suite-Next/actions/runs/52666401981) 已通过；[依赖安全审计](https://github.com/SkyskiTown/Skyski-Suite-Next/actions/runs/52666401956) 仍因 Pillow CVE-2026-137940 失败）。应用级 Linux、Windows、Docker 回归已通过，整个 Suite 的联合 Docker 部署仍待实测。在安全审计及正式部署验收通过之前，不把开发分支称为正式发行版本。原项目仓库暂时保留。登录密钥、账号凭据、真实数据与 Token 不得提交。
