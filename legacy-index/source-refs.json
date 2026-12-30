@@ -1,0 +1,42 @@
+{
+  "Skyski-MSN": {
+    "refs/heads/archive/outdated/develop": "1b9321c83cadf93e5919ecab77674faad1fff3ef",
+    "refs/heads/archive/outdated/main": "877a0d070c9ef13228e306f26e134a122ae334dd",
+    "refs/heads/develop": "2fa1e1c578cafdf1e81df12b6baa7ca69fa688a3",
+    "refs/heads/main": "5a619684f52b72a14569b62c5240e48939b3f894"
+  },
+  "Skyski-MSN-Bridge": {
+    "refs/heads/develop": "c1b12948c8ddfbff79ac4eb0cf0785b21227d98b",
+    "refs/heads/main": "1ba6bdac903aa05be12f340212759fea04fd7efa"
+  },
+  "Skyski-Shared-Email": {
+    "refs/heads/deployment-import": "b029e21fe2e5c21290bf2668355e5f52ff250f19",
+    "refs/heads/develop": "fb3d96bc1b1f4b68598cf252ee87aa5543aca457",
+    "refs/heads/feature/strict-console-acceptance": "bff17bdfa7bea576995944af80174e2955a2ff82",
+    "refs/heads/history-import": "dc78afbfc81e0dfb306ceb9cc80435b0685e4d0e",
+    "refs/heads/main": "6c0c4d857cb8f0122cd960e720c02ac4b4de156e",
+    "refs/tags/v0.1.0": "2d96a394ffaf91ff3a58a7470d15709e9af13e0f",
+    "refs/tags/v0.2.0": "8b059fe74a77d0e2c6e7421238d3c08df6694947",
+    "refs/tags/v0.3.0": "526a3c0f703283a66f7bce39f9d16f929e7d6059",
+    "refs/tags/v0.4.0": "ffef4c4a017df05a7f022f6e1557b285b79dfcd0",
+    "refs/tags/v0.5.0": "36a2444e4f3b70e4ea9f63aa00df8bb0ac0c6b99",
+    "refs/tags/v0.6.0": "8143178855baa079b416fa9c04b01037ab3b11a8",
+    "refs/tags/v0.7.0": "db054b07ea9c85b11b4bb523c28de4276d2c7186",
+    "refs/tags/v0.8.0": "8b313dedef085f820789a7b317df075fbf553111",
+    "refs/tags/v0.9.0": "ad94dee9b3f64119da8ef1ba846b6ac41cf45949",
+    "refs/tags/v0.9.1": "fb6089dad8e790557991a0e9a989bbc75a934bea",
+    "refs/tags/v0.9.2": "1675e9b7eedc008bac86ca5e7cf7315e1e1883d3",
+    "refs/tags/v0.9.3": "dc8b98b627e4678296eeac5a11685b2aeccf5f9f",
+    "refs/tags/v0.9.4": "09e36494d6d400661d2d4951fc9face7af0a7855",
+    "refs/tags/v0.9.5": "4157b631057c3e7d88ce70369e2f268bd5075225",
+    "refs/tags/v0.9.6": "133b31cfdc55801fd64375f9071d2500b011bfb9",
+    "refs/tags/v0.9.7": "599604bb79d5772fdf853c8295310a61f07a28d3"
+  },
+  "Skyski-Suite": {
+    "refs/heads/audit/aio-acceptance-bc02f6b": "c2f3d547d3c5c936448d22369ed28064599a35b2",
+    "refs/heads/audit/console-installer-bc02f6b": "e622d6d5d746a0633150954c7f5cbc3002da171d",
+    "refs/heads/audit/manual-acceptance-bc02f6b": "489899eab03e6282b9b6adc1abf2e1f127c3be0e",
+    "refs/heads/audit/selfhost-msn": "d98bf98192081b2eab7a09a3c57d09e31d85123f",
+    "refs/heads/main": "810b4c45cce03bd4471f92e27dbe51bbe57a3b9a"
+  }
+}
