@@ -4,7 +4,7 @@
 
 ## 下一步计划
 
-1. 完成新合并工作树的持续 CI、真实 Nginx HTTPS/Console MFA/Email SSO/MSN 管理权限三组件验收，以及 Linux 联合 Docker 部署验收。
+1. 三组件真实 HTTPS 联调已通过；11/12 个工作流成功。等待 Pillow 安全修复的正式发行版，升级并重跑安全审计。完成整套 Linux 联合 Docker 部署验收。
 2. 保留新 MSN 原有独立运行能力，重新完成真实 CrossTalk/Telegram 联机、Telegram 掉线恢复及长时间运行；使用隔离测试账号、群组和外部 Secrets，公开日志不包含凭据或用户消息。
 3. 完成现有 TGBridge 的可信 Minecraft 对接、Windows 原生一键安装/自启及 Debian Docker 正式部署。
 4. 重新审计升级迁移、权限撤销及完整业务流程。新仓库正式验收前不删除原仓库或数据。

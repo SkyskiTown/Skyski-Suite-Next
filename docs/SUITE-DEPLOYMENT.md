@@ -22,4 +22,4 @@ cd apps/console && python -m pip install -r requirements-test.txt && python -m p
 cd apps/email && python -m pip install -r requirements-test.txt && python -m pytest -q
 ```
 
-新三组件联合验收脚本 `scripts/joint_console_email_msn.py` 使用真实 Nginx HTTPS 与 Chromium、临时测试数据和回环服务，待 CI 运行。它不连接真实外部服务。
+新三组件联合验收脚本 `scripts/joint_console_email_msn.py` 使用真实 Nginx HTTPS 与 Chromium、临时测试数据和回环服务。第二轮 CI 已通过，见 [实际测试日志](https://github.com/SkyskiTown/Skyski-Suite-Next/actions/runs/52666401981)。它不连接真实外部服务；整套 Compose 部署仍待另行验证。

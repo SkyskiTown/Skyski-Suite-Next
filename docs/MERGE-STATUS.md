@@ -21,8 +21,8 @@
 | Console pytest（含新 MSN proxy 配置测试） | 56 passed, 1 skipped；另 114 subtests passed |
 | MSN unittest（含新网关实际 loopback 测试） | 82 passed |
 | JavaScript 语法检查 | MSN app.js、Email app.js/layout.js 通过 |
-| 真实 Console / Email / MSN Nginx HTTPS 浏览器联调 | 首轮 CI 失败（测试状态目录权限）；已修正测试目录，待重测 |
-| Docker 联合部署与 Windows 运行 | 待验收 |
+| 真实 Console / Email / MSN Nginx HTTPS 浏览器联调 | 第二轮通过（真实 Nginx/Chromium，隔离测试数据） |
+| Docker 联合部署与 Windows 运行 | 应用级 Linux/Windows/Docker CI 已通过；整个 Suite 的联合 Docker Compose 仍待实测 |
 | 真实外部 CrossTalk、Telegram、Minecraft 联机 | 新仓库待验收 |
 
 测试依赖安装成功。pytest 提示 Starlette/httpx 测试客户端弃用警告，不视为测试失败。跳过项保留原有断言及依赖限制。不存在以旧验收记录冒充当前版本通过的情况。
@@ -33,3 +33,26 @@
 - [三组件 HTTPS 联调](https://github.com/SkyskiTown/Skyski-Suite-Next/actions/runs/52665973586)：测试夹具误将 MSN 数据库置于 Nginx 可遍历的 0755 根目录，MSN 正确拒绝启动（`state_directory_not_private`）。把数据库改为独立 0700 子目录，不放宽鉴权或状态目录限制；修正待 CI 重测。
 - [依赖安全审计](https://github.com/SkyskiTown/Skyski-Suite-Next/actions/runs/52665973629)：源码检测和 Console 依赖审计通过；Email 的 Pillow 13.0.0 报告 CVE-2026-137940，审计没有提供修复版本。本次不忽略漏洞、不伪造通过，也不删除图片功能作为替代。待上游确认修复并重新审计；不宜将此基线用作生产发布。
 - 其余工作流的结果见对应提交的 [Actions](https://github.com/SkyskiTown/Skyski-Suite-Next/actions)。
+
+
+## 第二轮 GitHub Actions（`7d6e345a75ef7494e3ffa5994c72890966da0e66`）
+
+2026-12-30：12 个自动触发工作流中 11 个成功，1 个失败（依赖审计）。所有工作流已结束。
+
+| 范围 | 实际结果 |
+|---|---|
+| [Console / Email / MSN 三组件 HTTPS 联合验收](https://github.com/SkyskiTown/Skyski-Suite-Next/actions/runs/52666401981) | 通过；Console MFA、管理员创建 MSN 房间、Email SSO、非管理员拒绝、伪造请求头拒绝、服务停用后的撤权。测试使用真实 Nginx、Chromium 和回环服务，不使用真实外部账户 |
+| [Console 与 Email 联合 SSO](https://github.com/SkyskiTown/Skyski-Suite-Next/actions/runs/52666401831) | 通过 |
+| [Email 全量回归](https://github.com/SkyskiTown/Skyski-Suite-Next/actions/runs/52666401957) | Linux 后端/浏览器、Docker、Windows Python 3.12 和 3.13 全通过 |
+| [新版 MSN 回归](https://github.com/SkyskiTown/Skyski-Suite-Next/actions/runs/52666401871) | Linux/Windows Python 3.11/3.12、Docker 全通过 |
+| [Console 回归](https://github.com/SkyskiTown/Skyski-Suite-Next/actions/runs/52666401820) | 通过 |
+| [原生 Halo](https://github.com/SkyskiTown/Skyski-Suite-Next/actions/runs/52666401934)、[Foxel](https://github.com/SkyskiTown/Skyski-Suite-Next/actions/runs/52666401796)、[MCSManager OIDC](https://github.com/SkyskiTown/Skyski-Suite-Next/actions/runs/52666401864)、[MCSManager Panel](https://github.com/SkyskiTown/Skyski-Suite-Next/actions/runs/52666401825) | 均通过 |
+| [收件人与外观](https://github.com/SkyskiTown/Skyski-Suite-Next/actions/runs/52666401774) | 通过 |
+| [输入与稳定性](https://github.com/SkyskiTown/Skyski-Suite-Next/actions/runs/52666401938) | 通过 |
+| [源码与依赖安全审计](https://github.com/SkyskiTown/Skyski-Suite-Next/actions/runs/52666401956) | 源码检测和 Console 依赖通过；Email 仍因 Pillow 13.0.0 的 CVE-2026-137940 失败 |
+
+### 依赖发布阻塞
+
+[Pillow 官方安全公告 GHSA-rr9w-vmjp-9cg9](https://github.com/python-pillow/Pillow/security/advisories/GHSA-rr9w-vmjp-9cg9) 将 13.1.0 列为修复版本，但第二轮 CI 解析的可用 Pillow 版本仍为 13.0.0，pip-audit 没有列出已可安装的修复版本。漏洞涉及 ImageMath 的特定整数运算；静态检查发现当前 Email 的图片相关业务仅使用 PIL Image 的解码、缩放、转换、检查和保存，并无 ImageMath 调用。这不是正式安全豁免或完全不存在风险的证明。保留原有依赖审计失败，等待正式发行版并升级，再运行完整测试；不以忽略 CVE、删减图片功能或修改检测结果作为修复。
+
+原 Skyski-MSN 的真实 CrossTalk ↔ Telegram 双向通信、身份绑定验收记录仍然有效（对应原源码版本）。新仓库的隔离测试证明了整合后的认证及权限控制，但没有重新连到真实聊天、邮箱或 Minecraft 服务。整套 Suite 的联合 Docker Compose 仍需独立部署测试；应用级 Docker CI 成功不能替代它。
