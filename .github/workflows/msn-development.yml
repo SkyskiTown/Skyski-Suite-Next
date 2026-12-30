@@ -1,0 +1,55 @@
+name: Rewritten MSN regression
+on:
+  push:
+    branches: [develop, main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+defaults:
+  run:
+    working-directory: apps/msn
+jobs:
+  tests:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        python: ['3.11','3.12']
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - run: python -m unittest discover -s tests -v
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --check skyski_msn/web/app.js
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: docker build -t skyski-suite-msn .
+      - name: Loopback offline Docker readiness
+        run: |
+          set -euo pipefail
+          key="$(python -c 'import secrets; print(secrets.token_hex(32))')"
+          docker run -d --name suite-msn --network none --read-only -e "SKYSKI_MSN_ADMIN_KEY=$key" skyski-suite-msn
+          trap 'docker rm -f suite-msn' EXIT
+          docker exec -e "TEST_KEY=$key" suite-msn python -c '
+          import json, os, urllib.request, time
+          req=urllib.request.Request("http://127.0.0.1:8776/api/status",headers={"Authorization":"Bearer "+os.environ["TEST_KEY"],"X-Skyski-Request":"1"})
+          for _ in range(20):
+              try:
+                  with urllib.request.urlopen(req,timeout=1) as r: data=json.load(r)
+                  assert data["crosstalk"]=="not_connected" and data["telegram"]=="not_connected"
+                  break
+              except OSError: time.sleep(.5)
+          else: raise SystemExit("offline admin failed")
+          '

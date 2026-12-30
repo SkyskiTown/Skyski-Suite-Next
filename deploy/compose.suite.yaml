@@ -1,0 +1,38 @@
+# Development joint deployment. Linux host networking; all applications listen on host loopback in this development profile.
+# Launch offline; no bot credentials or mail accounts are supplied by default.
+# Supply private env files at deployment time. No public service ports.
+services:
+  console:
+    build: ../apps/console
+    command: ["uvicorn","console:app_factory","--factory","--host","127.0.0.1","--port","8090","--no-access-log","--workers","1"]
+    network_mode: host
+    env_file: ["${SUITE_CONSOLE_ENV:?Supply private Console env file}"]
+    volumes: [console-data:/data]
+    init: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    restart: unless-stopped
+  email:
+    build: ../apps/email
+    command: ["uvicorn","app:app","--host","127.0.0.1","--port","8080","--no-access-log","--workers","1"]
+    network_mode: host
+    env_file: ["${SUITE_EMAIL_ENV:?Supply private Email env file}"]
+    volumes: [email-data:/data]
+    init: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    restart: unless-stopped
+  msn:
+    build: ../apps/msn
+    network_mode: host
+    env_file: ["${SUITE_MSN_ENV:?Supply private MSN env file}"]
+    volumes: [msn-data:/state]
+    init: true
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    restart: unless-stopped
+volumes:
+  console-data:
+  email-data:
+  msn-data:
