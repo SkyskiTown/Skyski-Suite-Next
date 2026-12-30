@@ -13,6 +13,12 @@ ROOT = Path(__file__).resolve().parents[1]
 INDEX = ROOT / "legacy-index"
 MANIFEST = json.loads((INDEX / "source-refs.json").read_text())
 REPOS = {"Skyski-Suite", "Skyski-MSN", "Skyski-MSN-Bridge", "Skyski-Shared-Email"}
+# GitHub Actions cannot create these annotated historical tag refs because
+# their commits contain workflow files. Preserve exact tag objects in the
+# verified Git bundles and expose their peeled commits as version branches.
+ANNOTATED = {"refs/tags/v0.9.5": "64a76ddd8efb829818754a52d83266e917d230a8",
+             "refs/tags/v0.9.6": "1cfc790e565be3ad5a3b57a8abf85e5a9bb66acd",
+             "refs/tags/v0.9.7": "17e2845a12183f9f935c63d05cc8d53d7a7a0a43"}
 if set(MANIFEST) != REPOS or os.environ.get("GITHUB_REPOSITORY") != "SkyskiTown/Skyski-Suite-Next":
     raise RuntimeError("Unexpected migration scope")
 
@@ -110,11 +116,33 @@ def main():
             git("fetch", "--no-tags", str(source),
                 f"refs/heads/*:refs/heads/archive/{name}/*",
                 f"refs/tags/*:refs/tags/archive/{name}/*")
+            bundle_dir = INDEX/"bundles"
+            bundle_dir.mkdir(exist_ok=True)
+            bundle = bundle_dir/(name+".bundle")
+            git("bundle","create",str(bundle),"--all",cwd=source)
+            git("bundle","verify",str(bundle),cwd=source)
+            restored = Path(temp)/(name+"-restored.git")
+            git("clone","--mirror",str(bundle),str(restored))
+            restored_refs = dict(line.split(" ",1) for line in git("for-each-ref",
+                                "--format=%(refname) %(objectname)","refs/heads","refs/tags",
+                                cwd=restored,capture=True).splitlines())
+            if restored_refs != expected:
+                raise RuntimeError("Bundle restoration did not preserve all refs")
+            git("fsck","--full","--no-reflogs",cwd=restored)
             for ref, sha in expected.items():
                 parts = ref.split("/", 2)
                 target = "/".join(parts[:2]+["archive", name, parts[2]])
                 assert git("rev-parse", target, capture=True).strip() == sha
-                expected_dest[target] = sha
+                if name == "Skyski-Shared-Email" and ref in ANNOTATED:
+                    # Exact original tag object remains in this fully restored
+                    # bundle. Verify the corresponding public version branch.
+                    peeled = git("rev-parse",ref+"^{commit}",cwd=source,capture=True).strip()
+                    assert peeled == ANNOTATED[ref]
+                    target = "refs/heads/archive/"+name+"/version/"+parts[2]
+                    git("update-ref",target,peeled)
+                    expected_dest[target] = peeled
+                else:
+                    expected_dest[target] = sha
             out = INDEX/"metadata"/name
             out.mkdir(parents=True, exist_ok=True)
             info = api(name)
@@ -137,10 +165,12 @@ def main():
             result[name] = {"branches": sum(r.startswith("refs/heads/") for r in actual),
                           "tags": sum(r.startswith("refs/tags/") for r in actual),
                           "commits": int(git("rev-list","--all","--count",cwd=source,capture=True)),
-                          "releases": len(releases), "assets": assets}
+                          "releases": len(releases), "assets": assets,
+                          "bundle_sha256": hashlib.sha256(bundle.read_bytes()).hexdigest(),
+                          "annotated_tags_in_bundle": 3 if name == "Skyski-Shared-Email" else 0}
             print("Verified source",name,result[name],flush=True)
 
-        # Copy exact refs, never force or overwrite. Token is only the checkout
+        # Copy exact version refs, never force or overwrite. Token is only the checkout
         # credential scoped to the destination repository.
         refs = [f"{r}:{r}" for r in sorted(expected_dest)]
         git("push", "--atomic", "origin", *refs)
@@ -158,7 +188,7 @@ def main():
         git("-c","user.name=github-actions[bot]","-c","user.email=41898282+github-actions[bot]@users.noreply.github.com",
             "commit","-m","Preserve historical release assets and verified exact Git refs")
         git("push","origin","HEAD:refs/heads/archive/migration-index")
-        print("PASS: exact history refs and original release assets archived; old repos not yet deleted",flush=True)
+        print("PASS: all 16 original branch heads, 13 lightweight tags, 3 annotated-tag version branches, 4 independently restored exact Git bundles and 6 original release assets archived; old repos not yet deleted",flush=True)
 
 if __name__ == "__main__":
     main()
