@@ -1,0 +1,38 @@
+{
+  "Skyski-MSN": {
+    "annotated_tags_in_bundle": 0,
+    "assets": 0,
+    "branches": 4,
+    "bundle_sha256": "0bcbffa7e1de8bb8bc4ffb15eed6ab9b7ad64e172ec7146c5a35c8076707a4e4",
+    "commits": 75,
+    "releases": 0,
+    "tags": 0
+  },
+  "Skyski-MSN-Bridge": {
+    "annotated_tags_in_bundle": 0,
+    "assets": 0,
+    "branches": 2,
+    "bundle_sha256": "14d84c52dc8b333966c79b7b64fceea746348e54639c593b6b16a1a27c447448",
+    "commits": 42,
+    "releases": 0,
+    "tags": 0
+  },
+  "Skyski-Shared-Email": {
+    "annotated_tags_in_bundle": 3,
+    "assets": 6,
+    "branches": 5,
+    "bundle_sha256": "e1688f4c6f3251664b4e7429ee704b09516d7a1af72429da4199a0c7adc000f3",
+    "commits": 89,
+    "releases": 2,
+    "tags": 16
+  },
+  "Skyski-Suite": {
+    "annotated_tags_in_bundle": 0,
+    "assets": 0,
+    "branches": 5,
+    "bundle_sha256": "c16674319e23854e21ec6bd152274f7b296c03151a23e3e1201ffab3c02ce9ea",
+    "commits": 15,
+    "releases": 0,
+    "tags": 0
+  }
+}
