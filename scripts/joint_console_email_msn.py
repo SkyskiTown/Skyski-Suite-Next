@@ -25,6 +25,7 @@ PASS="synthetic-integration-password-12345"
 def login(page,user,code):
     page.locator('#username').fill(user);page.locator('#password').fill(PASS)
     page.get_by_role('button',name='继续',exact=True).click()
+    expect(page.locator('#factor-form')).to_be_visible()
     page.locator('#code').fill(code);page.get_by_role('button',name='验证并登录',exact=True).click()
 
 def request(page,path,body=None,headers=None):
@@ -60,7 +61,8 @@ def main():
         with mail.db() as c:
             mail.add_user(c,"mail-owner",secrets.token_urlsafe(32),"admin")
             mail.add_user(c,"mail-member",secrets.token_urlsafe(32),"agent")
-        router=Router(d/"msn.sqlite")
+        # Nginx can traverse the test root; MSN's state directory must remain private.
+        router=Router(d/"msn"/"msn.sqlite")
         msn=AdminServer(router,None,0,gateway_host="msn."+D,gateway_key=mp,admin_subject=owner_subject)
         thread=Thread(target=msn.serve_forever,daemon=True);thread.start()
         cp,ep_port,np=(s.getsockname()[1] for s in (cl,el,nl))
@@ -110,6 +112,7 @@ def main():
         finally:
             if nginx is not None:nginx.terminate();nginx.wait(timeout=10)
             msn.shutdown();thread.join(5);msn.server_close();router.close()
+            mail.STOP.set()
             for service in reversed(servers):
                 service[0].should_exit=True
                 service[1].join(20)

@@ -21,8 +21,15 @@
 | Console pytest（含新 MSN proxy 配置测试） | 56 passed, 1 skipped；另 114 subtests passed |
 | MSN unittest（含新网关实际 loopback 测试） | 82 passed |
 | JavaScript 语法检查 | MSN app.js、Email app.js/layout.js 通过 |
-| 真实 Console / Email / MSN Nginx HTTPS 浏览器联调 | CI 待执行，不视为通过 |
+| 真实 Console / Email / MSN Nginx HTTPS 浏览器联调 | 首轮 CI 失败（测试状态目录权限）；已修正测试目录，待重测 |
 | Docker 联合部署与 Windows 运行 | 待验收 |
 | 真实外部 CrossTalk、Telegram、Minecraft 联机 | 新仓库待验收 |
 
 测试依赖安装成功。pytest 提示 Starlette/httpx 测试客户端弃用警告，不视为测试失败。跳过项保留原有断言及依赖限制。不存在以旧验收记录冒充当前版本通过的情况。
+
+## 首轮 GitHub Actions（`b0b7a79bc79df48be143d99607fbc094437c4ac1`）
+
+- Console 回归、真实 Console/Email HTTPS SSO、MSN 跨平台回归、原生 Foxel 和 MCSManager OIDC 已通过。
+- [三组件 HTTPS 联调](https://github.com/SkyskiTown/Skyski-Suite-Next/actions/runs/52665973586)：测试夹具误将 MSN 数据库置于 Nginx 可遍历的 0755 根目录，MSN 正确拒绝启动（`state_directory_not_private`）。把数据库改为独立 0700 子目录，不放宽鉴权或状态目录限制；修正待 CI 重测。
+- [依赖安全审计](https://github.com/SkyskiTown/Skyski-Suite-Next/actions/runs/52665973629)：源码检测和 Console 依赖审计通过；Email 的 Pillow 13.0.0 报告 CVE-2026-137940，审计没有提供修复版本。本次不忽略漏洞、不伪造通过，也不删除图片功能作为替代。待上游确认修复并重新审计；不宜将此基线用作生产发布。
+- 其余工作流的结果见对应提交的 [Actions](https://github.com/SkyskiTown/Skyski-Suite-Next/actions)。
