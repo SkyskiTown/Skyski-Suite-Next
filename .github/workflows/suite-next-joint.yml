@@ -1,0 +1,23 @@
+name: Suite Next three-component acceptance (isolated)
+on:
+  push:
+    branches: [develop, main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  real-https:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r apps/email/requirements-test.txt -r apps/console/requirements-test.txt playwright
+      - run: sudo apt-get update && sudo apt-get install -y nginx openssl
+      - run: python -m playwright install --with-deps chromium
+      - run: python scripts/joint_console_email_msn.py
