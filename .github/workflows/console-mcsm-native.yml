@@ -4,6 +4,16 @@ on:
     branches: [main, develop]
   pull_request:
   workflow_dispatch:
+  workflow_call:
+    inputs:
+      suite_ref:
+        description: Exact Suite Next commit to test.
+        required: true
+        type: string
+      private_candidate:
+        description: Test the pinned archived fork using the caller repository's read-only token.
+        default: false
+        type: boolean
 permissions:
   contents: read
 defaults:
@@ -11,31 +21,37 @@ defaults:
     working-directory: apps/console
 jobs:
   mcsm-native:
-    name: MCSManager ${{ matrix.upstream.version }}
+    name: MCSManager ${{ matrix.candidate && '10.22.2 / daemon 4.19.4 (archived fork)' || '10.22.1 / daemon 4.19.3 (baseline)' }}
     strategy:
       fail-fast: false
       matrix:
-        upstream:
-          - version: '10.22.1 / daemon 4.19.3 (baseline)'
-            repository: MCSManager/MCSManager
-            sha: 1316a5aff1d97d44f6187ed35af6f19a0b588089
-            candidate: false
-          - version: '10.22.2 / daemon 4.19.4 (fork)'
-            repository: SkyskiTown/MCSManager
-            sha: bc032b76eaf3b185af83c69ddcdaa594f783510b
-            candidate: true
+        # The fork was migrated to private storage. Never fetch it with a
+        # public repository token, and never inject private credentials here.
+        candidate: ${{ inputs.private_candidate && fromJSON('[true]') || fromJSON('[false]') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
         with:
+          repository: SkyskiTown/Skyski-Suite-Next
+          ref: ${{ inputs.suite_ref || github.sha }}
           persist-credentials: false
       - uses: actions/checkout@v4
         with:
-          repository: ${{ matrix.upstream.repository }}
-          ref: ${{ matrix.upstream.sha }}
+          # github.repository is the caller when invoked as a reusable
+          # workflow. Its own token may read its private archived commits.
+          repository: ${{ matrix.candidate && github.repository || 'MCSManager/MCSManager' }}
+          ref: ${{ matrix.candidate && 'bc032b76eaf3b185af83c69ddcdaa594f783510b' || '1316a5aff1d97d44f6187ed35af6f19a0b588089' }}
           path: apps/console/upstream/mcsm
           persist-credentials: false
+      - name: Verify pinned source and Suite revision
+        env:
+          EXPECTED_SUITE_SHA: ${{ inputs.suite_ref || github.sha }}
+          EXPECTED_MCSM_SHA: ${{ matrix.candidate && 'bc032b76eaf3b185af83c69ddcdaa594f783510b' || '1316a5aff1d97d44f6187ed35af6f19a0b588089' }}
+        run: |
+          [[ "$EXPECTED_SUITE_SHA" =~ ^[0-9a-f]{40}$ ]]
+          test "$(git rev-parse HEAD)" = "$EXPECTED_SUITE_SHA"
+          test "$(git -C upstream/mcsm rev-parse HEAD)" = "$EXPECTED_MCSM_SHA"
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'

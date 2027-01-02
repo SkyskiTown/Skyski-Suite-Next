@@ -38,3 +38,27 @@ Fork source `eeadb619c23a7c7edf66d16ff11aa932dd6adae8`, all-in-one artifact run 
 ## Final one-shot Minecraft acceptance (all-in-one)
 
 Operator approved the Minecraft EULA for this isolated Minecraft 1.21.1 test run only. The commit marker activates the optional job for this push. The exact previously accepted single-container artifact from run 47560043754 is imported and checked; Java 21 is supplied as a separately installed test runtime in /data/java/jdk-21, never bundled into the image. Verify the actual browser lifecycle, terminal commands, game status, restart, graceful stop and world save. Normal subsequent pushes do not opt in. The final native and manually installed Java lifecycle validation at run 47608439905 passed; the actual Minecraft result remains pending.
+
+## Archived fork CI after the 2026-12-31 migration (2027-01-02)
+
+The original fork moved to a private archive. Public Suite Next push/PR CI
+continues to execute the unchanged official baseline source
+`1316a5aff1d97d44f6187ed35af6f19a0b588089`. The exact native fork candidate
+`bc032b76eaf3b185af83c69ddcdaa594f783510b` is still available in the archive.
+Do not publish the private source or give public pull-request jobs a private
+checkout token. The two source-level MCSManager workflows are reusable:
+a private archive owner invokes them at an exact Suite revision with
+`private_candidate: true` and `suite_ref: <40-character commit SHA>`. The
+caller repository's own read-only token checks out the original candidate
+object, with both revisions checked before installing dependencies. The
+baseline retains the old adapter patch, while the native candidate is never
+patched again. The test definitions and scenarios remain unchanged;
+private candidate success must be confirmed in the private run separately
+from public baseline success. Minecraft acceptance remains separately
+opt-in; ordinary pushes and this migration check do not accept the EULA.
+
+The older **manual-only** Docker/release/installer workflows refer to historical
+fork artifacts. Those runs must be migrated against the exact retained archive
+assets and checksums before dispatch; they are not part of the automatic source
+candidate fix and are not certified by it. Never substitute an unrelated image
+or claim archived artifacts were newly built.
