@@ -12,7 +12,7 @@ import urllib.request
 import zipfile
 
 ROOT = Path(__file__).resolve().parent
-VERSION = "0.9.14-skyski-spigot.1"
+VERSION = "0.9.14-skyski-spigot.2"
 UPSTREAM = "tgbridge-0.9.14-paper.jar"
 KOTLIN = "KotlinMC-2.2.20.jar"
 PAPER_PREFIX = "dev/vanutp/tgbridge/paper/"

@@ -78,7 +78,7 @@ class FakeAPI:
                     pass
         return Handler
 
-def suite_round_trip(api, data_dir):
+def suite_round_trip(api, data_dir, outbound_expectations=None):
     """Actual Suite Router/GroupAdapter, synthetic Telegram/CrossTalk peers.
 
     The actual TGBridge plugin's HTTP payload is fed to Suite's Bot API
@@ -88,6 +88,8 @@ def suite_round_trip(api, data_dir):
     sys.path.insert(0, str(ROOT.parent.parent))
     from skyski_msn.core import Router
     from skyski_msn.telegram import TelegramBot, GroupAdapter
+    outbound_expectations = {OUTBOUND: None} if outbound_expectations is None else dict(outbound_expectations)
+    assert outbound_expectations
     own = 876543210
     update_batch = []
     sent = []
@@ -117,15 +119,30 @@ def suite_round_trip(api, data_dir):
         bot=TelegramBot(f"{own}:synthetic",own,bridge_bot_ids=[BOT],request=request)
         bot.preflight([GROUP]);adapter=GroupAdapter(bot,router)
         with api.lock:
-            source=next(m["text"] for m in api.sent if OUTBOUND in m["text"])
-        update_batch.append({"update_id":1,"message":{"message_id":201,
-            "chat":{"id":GROUP,"type":"supergroup"},"from":{"id":BOT,"is_bot":True,"first_name":"TGBridge"},
-            "text":source}})
-        assert adapter.poll_once()==1
-        row=router.admin_history("room","fixture")[0]
-        assert row["source"]=="minecraft-relay" and OUTBOUND in row["body"]
-        delivery=router.claim("msn");assert delivery and OUTBOUND in delivery.body
-        router.finish(delivery.id,"sent")
+            for i,(marker,expected) in enumerate(outbound_expectations.items(),1):
+                messages = [m["text"] for m in api.sent if marker in m["text"]]
+                assert len(messages)==1
+                source=messages[0]
+                if expected is not None: assert expected in source
+                update_batch.append({"update_id":i,"message":{"message_id":200+i,
+                    "chat":{"id":GROUP,"type":"supergroup"},"from":{"id":BOT,"is_bot":True,"first_name":"TGBridge"},
+                    "text":source}})
+        assert adapter.poll_once()==len(outbound_expectations)
+        rows=router.admin_history("room","fixture")
+        for marker,expected in outbound_expectations.items():
+            matches=[row for row in rows if marker in row["body"]]
+            assert len(matches)==1 and matches[0]["source"]=="minecraft-relay"
+            if expected is not None: assert expected in matches[0]["body"]
+        observed=set()
+        for _ in outbound_expectations:
+            delivery=router.claim("msn");assert delivery
+            matches=[marker for marker in outbound_expectations if marker in delivery.body]
+            assert len(matches)==1 and matches[0] not in observed
+            marker=matches[0];observed.add(marker)
+            expected=outbound_expectations[marker]
+            if expected is not None: assert expected in delivery.body
+            router.finish(delivery.id,"sent")
+        assert observed==set(outbound_expectations)
         assert adapter.poll_once()==0 and router.claim("telegram") is None
         assert router.claim("msn") is None
         router.receive_msn("msn-reply","fixture@example.invalid",INBOUND)
@@ -143,6 +160,17 @@ def wait_for(predicate, process, seconds, desc):
         time.sleep(.2)
     raise RuntimeError(f"Timed out: {desc}")
 
+def select_port(dist):
+    folder=dist / "spigot" if (dist / "spigot").is_dir() else dist
+    jars=sorted(folder.glob("tgbridge-0.9.14-skyski-spigot.*.jar"))
+    if len(jars)!=1: raise ValueError("Require exactly one Spigot TGBridge port in the distribution")
+    return jars[0],folder / "KotlinMC-2.2.20.jar"
+
+
+VERSION_TEMPLATE = "<b>[<username>]</b> [<hzlvps_client_version>|<hzlvps_client_protocol>|<hzlvps_server_version>] <text>"
+UNKNOWN_VERSION = "unknown|unknown|unknown"
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--spigot",type=Path,required=True)
@@ -151,8 +179,11 @@ def main():
     parser.add_argument("--eula-accepted",action="store_true",help="Explicit opt-in for THIS temporary test")
     parser.add_argument("--player-fixture",action="store_true",help="Run loopback-only offline 26.4 protocol client; no identity proof")
     parser.add_argument("--evidence",type=Path,required=True,help="Write server output and result summary here")
+    parser.add_argument("--version-template", action="store_true",
+                        help="Use all three tags, deliberately without PAPI; requires player fixture")
     args = parser.parse_args()
     if not args.eula_accepted: parser.error("Explicit EULA consent required for this run")
+    if args.version_template and not args.player_fixture: parser.error("--version-template requires --player-fixture")
     evidence = args.evidence.resolve(); evidence.mkdir(parents=True, exist_ok=True)
     log = evidence / "server.log"
     api = FakeAPI()
@@ -163,9 +194,10 @@ def main():
         plug = server / "plugins"; plug.mkdir()
         # Current builds isolate both platform packages; accept the historical
         # flat Spigot distribution as well for replaying prior evidence.
-        dist = args.dist / "spigot" if (args.dist / "spigot").is_dir() else args.dist
-        shutil.copyfile(dist / "tgbridge-0.9.14-skyski-spigot.1.jar", plug / "tgbridge.jar")
-        shutil.copyfile(dist / "KotlinMC-2.2.20.jar", plug / "KotlinMC.jar")
+        port_jar,kotlin_jar=select_port(args.dist)
+        shutil.copyfile(port_jar, plug / "tgbridge.jar")
+        shutil.copyfile(kotlin_jar, plug / "KotlinMC.jar")
+        template=VERSION_TEMPLATE if args.version_template else "<b>[<username>]</b> <text>"
         config = plug / "tgbridge"; config.mkdir()
         config.joinpath("config.yml").write_text(f'''botToken: "{TOKEN}"
 chats:
@@ -173,7 +205,7 @@ chats:
     isDefault: true
     chatId: {GROUP}
     minecraftFormat: "<aqua><sender></aqua>: <text>"
-    telegramFormat: "<b>[<username>]</b> <text>"
+    telegramFormat: "{template}"
 events:
   enableStartMessages: false
   enableStopMessages: false
@@ -231,7 +263,10 @@ level-type=minecraft:flat
                         wait_for(lambda: any(OUTBOUND in m["text"] for m in api.sent),proc,25,"player chat to Telegram")
                         print("PASS real player chat event -> local Bot API",flush=True)
                         api.message(OTHER,WRONG)
-                        suite_round_trip(api, server/"suite-fixture")
+                        suite_round_trip(api, server/"suite-fixture",
+                                         {OUTBOUND: UNKNOWN_VERSION} if args.version_template else None)
+                        if args.version_template:
+                            print("PASS missing PAPI: exact unknown triple preserved into actual Suite MSN outbox",flush=True)
                         print("PASS actual Suite Router/GroupAdapter both directions through fixture",flush=True)
                         assert client.wait(timeout=42)==0, "Minecraft protocol fixture failed"
                         assert "PLAYER_RECEIVED_TG 1" in client_log.read_text(errors="replace")
@@ -253,6 +288,7 @@ level-type=minecraft:flat
                     "player_chat_round_trip":"pass" if offline else "not_run",
                     "suite_router_round_trip":"pass" if offline else "not_run",
                     "wrong_group_and_no_echo":"pass","real_telegram":"not_run","trusted_uuid":"not_run",
+                    "missing_papi_unknown":"pass" if args.version_template else "not_run",
                     "calls":api.calls},indent=2))
             finally:
                 if client is not None and client.poll() is None: client.terminate(); client.wait(timeout=10)

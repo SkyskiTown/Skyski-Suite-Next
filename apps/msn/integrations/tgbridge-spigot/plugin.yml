@@ -1,9 +1,10 @@
 name: tgbridge
-version: '0.9.14-skyski-spigot.1'
+version: '0.9.14-skyski-spigot.2'
 main: dev.skyski.tgbridge.spigot.SpigotBootstrap
 api-version: '1.19'
 description: Upstream TGBridge 0.9.14 with Skyski Spigot 26.4 platform adapter
 depend: [Kotlin]
+softdepend: [PlaceholderAPI]
 commands:
   tgbridge:
     description: Minecraft Telegram Bridge

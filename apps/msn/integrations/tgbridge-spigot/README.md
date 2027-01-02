@@ -23,7 +23,7 @@ tgbridge-dist/
     tgbridge-0.9.14-paper.jar
     KotlinMC-2.2.20.jar
   spigot/
-    tgbridge-0.9.14-skyski-spigot.1.jar
+    tgbridge-0.9.14-skyski-spigot.2.jar
     KotlinMC-2.2.20.jar
   preservation.json
 ```
@@ -32,7 +32,7 @@ For only Paper, run `python build.py --platform paper --cache /private/tgbridge-
 
 The builder verifies every pinned SHA-256 and copies the official Paper JAR byte-for-byte. For Spigot, it verifies the embedded Spigot component hashes, compiles against the actual bundled Spigot API/server, and checks that every upstream non-platform entry (including classes, transport, resources, translations, license and Kotlin metadata) is unchanged, except the two platform packaging entries `plugin.yml` and `META-INF/MANIFEST.MF`. It refuses conflicting duplicate upstream entries and any remaining Paper-only code in the Spigot package. The original Paper JAR preserves the original Paper module and all of its optional integrations. The separate Spigot JAR removes only Paper-specific entries, replaces the platform descriptors and adds adapter/dependency entries. The generated `preservation.json` records exactly what was retained and removed, as well as the checksums for the outputs selected by this invocation. A repackaging warning for the identical repeated upstream license entry is possible in Python; the pinned official jar is verified before extraction.
 
-Verified with TGBridge 0.9.14: **1,146** unique upstream non-platform entries retained byte-for-byte, including **309** common classes; **34** Paper-platform entries omitted only from the Spigot copy (including module metadata); **2** packaging descriptors replaced. The Spigot JAR remains byte-for-byte identical to the previously runtime-tested port, SHA-256 `be9a002b022a096013353cdef38e2c74d2e15d42a347b1e11756380280e18504`. The Paper JAR remains byte-for-byte identical to upstream, SHA-256 `1617d30e24c9fd3449f1898478500e2166a725cb8a478eb133c6cb10106e4dab`. This verifies preservation, not a new Paper runtime test.
+Verified with TGBridge 0.9.14: **1,146** unique upstream non-platform entries retained byte-for-byte, including **309** common classes; **34** Paper-platform entries omitted only from the Spigot copy (including module metadata); **2** packaging descriptors replaced. The historical .1 Spigot JAR (prior runtime acceptance) was byte-for-byte identical, SHA-256 `be9a002b022a096013353cdef38e2c74d2e15d42a347b1e11756380280e18504`. The Paper JAR remains byte-for-byte identical to upstream, SHA-256 `1617d30e24c9fd3449f1898478500e2166a725cb8a478eb133c6cb10106e4dab`. These are historical .1 preservation results, not a new .2 or Paper runtime test. See the .2 evidence record before use.
 
 ## Install
 
@@ -50,6 +50,26 @@ python -m skyski_msn run --bot-id YOUR_MSN_BOT_ID \
 ```
 
 Repeat `--bridge-bot-id` for additional individually verified bots. The default remains an empty allowlist, unknown bots and the MSN bot itself are rejected, and this is never a proof of a player's Minecraft UUID. Verify Telegram's actual bot-to-bot capability and group permissions with isolated test bots before real external interoperability.
+
+## Optional original Minecraft client version in Telegram/MSN
+
+The .2 experimental Spigot adapter provides three TGBridge MiniMessage tags, backed by the optional PlaceholderAPI expansion from [HyperZoneLogin-ViaProxy-Velocity-Spigot C6P](https://github.com/SkyskiTown/HyperZoneLogin-ViaProxy-Velocity-Spigot/blob/main/docs/CLIENT-VERSION-PLACEHOLDERAPI.md). The official Paper package is unchanged.
+
+| TGBridge template tag | PlaceholderAPI variable |
+|---|---|
+| `<hzlvps_client_version>` | `%hzlvps_client_version%` |
+| `<hzlvps_client_protocol>` | `%hzlvps_client_protocol%` |
+| `<hzlvps_server_version>` | `%hzlvps_server_version%` |
+
+For the existing `chats[].telegramFormat` config, opt in by setting a format such as:
+
+```yaml
+telegramFormat: "<b>[<username>]</b> [<hzlvps_client_version>] <text>"
+```
+
+Using the native TGBridge tags is intentional: ordinary user chat and the rest of the template are not run through arbitrary PAPI expansion. The old default format stays unchanged. The adapter calls the three fixed PAPI variables only on an actual live Bukkit player event; asynchronous TGBridge routing uses a frozen string snapshot, not a player UUID lookup. Version display is not an identity credential. Without PlaceholderAPI, the dedicated C6P expansion, or verified ViaProxy metadata, all three return `unknown`; outgoing chat otherwise works unchanged. Quit events may already have lost the version because the admission plugin clears it on disconnect. This port does not invent a patch version or show the backend as the original client version.
+
+The actual dependencies are official PAPI 2.12.3 and the matching experimental C6P expansion plus its ViaProxy, Velocity and Spigot admission components; they are not included in the TGBridge distribution. Read the C6P scope restrictions before testing; no general deployment approval. See [predeclared .2 test checkpoint](../../../../docs/TGBRIDGE-CLIENT-VERSION-CHECKPOINT-2027-01-02.md).
 
 ## Acceptance
 

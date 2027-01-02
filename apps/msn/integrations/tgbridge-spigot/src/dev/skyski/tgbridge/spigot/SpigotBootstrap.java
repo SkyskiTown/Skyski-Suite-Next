@@ -4,6 +4,8 @@ import dev.vanutp.tgbridge.common.ILogger;
 import dev.vanutp.tgbridge.common.IPlatform;
 import dev.vanutp.tgbridge.common.IResourceContainer;
 import dev.vanutp.tgbridge.common.TelegramBridge;
+import dev.vanutp.tgbridge.common.Placeholders;
+import dev.vanutp.tgbridge.common.TgbridgeEvents;
 import dev.vanutp.tgbridge.common.models.*;
 import kotlin.Unit;
 import kotlin.UninitializedPropertyAccessException;
@@ -26,18 +28,27 @@ import org.bukkit.plugin.java.JavaPlugin;
 import java.nio.file.Path;
 import java.util.*;
 import java.util.logging.Level;
+import java.util.function.Consumer;
 
 /** Spigot 26.4 adapter for the unmodified TGBridge 0.9.14 common core. */
 public final class SpigotBootstrap extends JavaPlugin implements Listener {
     private volatile boolean closing;
     private volatile List<ITgbridgePlayer> online = List.of();
     private Bridge bridge;
+    private final PapiVersionLookup versionLookup = new PapiVersionLookup();
+    private final Consumer<TgbridgePlayerPlaceholdersEvent> versionListener = this::addVersionPlaceholders;
+    private boolean versionListenerRegistered;
 
     @Override public void onEnable() {
         closing = false;
         try {
             bridge = new Bridge();
             refreshPlayers();
+            if (!versionListenerRegistered) {
+                TgbridgeEvents.INSTANCE.getPLAYER_PLACEHOLDERS().addListener(
+                        dev.vanutp.tgbridge.common.EventPriority.LOWEST, versionListener);
+                versionListenerRegistered = true;
+            }
             bridge.init(false);
             getServer().getPluginManager().registerEvents(this, this);
             getServer().getScheduler().runTaskTimer(this, this::refreshPlayers, 1L, 5L);
@@ -66,6 +77,7 @@ public final class SpigotBootstrap extends JavaPlugin implements Listener {
     @Override public void onDisable() {
         closing = true;
         online = List.of();
+        versionLookup.clear();
         if (bridge != null) {
             try {
                 // Upstream shutdown assumes the bot was initialized. With the
@@ -97,10 +109,15 @@ public final class SpigotBootstrap extends JavaPlugin implements Listener {
     }
 
     private PlayerSnapshot snapshot(Player player) {
+        return snapshot(player, false);
+    }
+
+    private PlayerSnapshot snapshot(Player player, boolean includeVersion) {
         if (!Bukkit.isPrimaryThread()) throw new IllegalStateException("Player snapshot must be captured on server thread");
         return new PlayerSnapshot(player.getUniqueId(), player.getName(),
                 ChatColor.stripColor(player.getDisplayName()),
-                player.getMetadata("vanished").stream().anyMatch(value -> value.asBoolean()));
+                player.getMetadata("vanished").stream().anyMatch(value -> value.asBoolean()),
+                includeVersion ? versionLookup.read(player) : VersionFields.UNKNOWN);
     }
 
     private void refreshPlayers() {
@@ -109,7 +126,18 @@ public final class SpigotBootstrap extends JavaPlugin implements Listener {
         online = List.copyOf(list);
     }
 
-    record PlayerSnapshot(UUID uuid, String username, String displayName, boolean vanished) implements ITgbridgePlayer {
+    private void addVersionPlaceholders(TgbridgePlayerPlaceholdersEvent event) {
+        if (closing) return;
+        // This hook is executed by upstream coroutines. Use only immutable event-captured data.
+        VersionFields version = event.getPlayer() instanceof PlayerSnapshot player
+                ? player.version() : VersionFields.UNKNOWN;
+        Placeholders original = event.getPlaceholders();
+        event.setPlaceholders(new Placeholders(version.mergePlain(original.getPlain()),
+                VersionFields.removeReservedComponents(original.getComponent())));
+    }
+
+    record PlayerSnapshot(UUID uuid, String username, String displayName, boolean vanished,
+                          VersionFields version) implements ITgbridgePlayer {
         @Override public UUID getUuid() { return uuid; }
         @Override public String getUsername() { return username; }
         @Override public String getDisplayName() { return displayName; }
@@ -129,20 +157,20 @@ public final class SpigotBootstrap extends JavaPlugin implements Listener {
         // The upstream bridge consumes an immutable view, not async Bukkit player state.
         main(() -> {
             if (bridge.getChatModule() == null) bridge.onChatMessage(
-                    new TgbridgeMcChatMessageEvent(snapshot(player), Component.text(text), null, null, false));
+                    new TgbridgeMcChatMessageEvent(snapshot(player, true), Component.text(text), null, null, false));
         });
     }
 
     @EventHandler(priority = EventPriority.MONITOR)
     public void onJoin(PlayerJoinEvent event) {
         refreshPlayers();
-        bridge.onPlayerJoin(new TgbridgeJoinEvent(snapshot(event.getPlayer()),
+        bridge.onPlayerJoin(new TgbridgeJoinEvent(snapshot(event.getPlayer(), true),
                 event.getPlayer().hasPlayedBefore(), null, false, false));
     }
 
     @EventHandler(priority = EventPriority.MONITOR)
     public void onQuit(PlayerQuitEvent event) {
-        var player = snapshot(event.getPlayer());
+        var player = snapshot(event.getPlayer(), true);
         online = online.stream().filter(p -> !p.getUuid().equals(player.uuid())).toList();
         bridge.onPlayerLeave(new TgbridgeLeaveEvent(player, null, false, false));
     }
@@ -151,14 +179,14 @@ public final class SpigotBootstrap extends JavaPlugin implements Listener {
     public void onDeath(PlayerDeathEvent event) {
         String message = event.getDeathMessage();
         if (message != null && !message.isEmpty()) bridge.onPlayerDeath(new TgbridgeDeathEvent(
-                snapshot(event.getEntity()), LegacyComponentSerializer.legacySection().deserialize(message), null, false));
+                snapshot(event.getEntity(), true), LegacyComponentSerializer.legacySection().deserialize(message), null, false));
     }
 
     @EventHandler(priority = EventPriority.MONITOR)
     public void onAdvancement(PlayerAdvancementDoneEvent event) {
         var display = event.getAdvancement().getDisplay();
         if (display == null || !display.shouldAnnounceChat()) return;
-        bridge.onPlayerAdvancement(new TgbridgeAdvancementEvent(snapshot(event.getPlayer()),
+        bridge.onPlayerAdvancement(new TgbridgeAdvancementEvent(snapshot(event.getPlayer(), true),
                 display.getType().name().toLowerCase(Locale.ROOT),
                 LegacyComponentSerializer.legacySection().deserialize(display.getTitle()),
                 LegacyComponentSerializer.legacySection().deserialize(display.getDescription()), null, false));
