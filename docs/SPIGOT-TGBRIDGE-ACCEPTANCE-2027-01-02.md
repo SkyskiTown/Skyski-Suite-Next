@@ -9,7 +9,7 @@
 - Linux x64；Temurin Java `25.0.5.1+2`；启动类的 class file major version 为 69，不能使用原环境 Java 21。Java 发行包校验通过。
 - 从官方 [TGBridge Modrinth 项目](https://modrinth.com/mod/tgbridge) 获取明确标记 Minecraft 26.4 的 Paper/Folia/Purpur 发布文件 `tgbridge-0.9.14-paper.jar`（Modrinth version ID `EcreOP6R`），SHA-512 与发布元数据一致，SHA-256 `1617d30e24c9fd3449f1898478500e2166a725cb8a478eb133c6cb10106e4dab`。
 - 安装其声明的 KotlinMC 依赖 `KotlinMC-2.2.20.jar`（Modrinth version ID `UKOogiGF`），SHA-512 与发布元数据一致。KotlinMC 未单独标记 26.4，但在本次实际运行中正常启用。
-- 仅在用户明确同意 EULA 的一次性隔离环境中启动：127.0.0.1、随机选定的独立测试用途端口 25576、online-mode=true、无 RCON、无真实 Token、无生产数据。先单独启动 Spigot，正常执行 `version` 和 `stop`；然后将上述两个插件放入 plugins，重新启动，执行 `plugins`、`tgbridge` 和 `stop`。两次均正常停止。
+- 仅在用户明确同意 EULA 的一次性隔离环境中启动：127.0.0.1、独立测试用途端口 25576、online-mode=true、无 RCON、无真实 Token、无生产数据。先单独启动 Spigot，正常执行 `version` 和 `stop`；然后将上述两个插件放入 plugins，重新启动，执行 `plugins`、`tgbridge` 和 `stop`。两次均正常停止。
 
 ## 实际结果
 
@@ -45,7 +45,7 @@ org.bukkit.command.CommandException: Cannot execute command 'tgbridge' in plugin
 从 `apps/msn` 执行 `python -m unittest discover -s tests -v`，82 项全部通过。另用现有 FakeAPI、临时 Router 存储和合成机器人 ID 验证：
 
 - 实际 run CLI 创建 TelegramBot 时未传 `bridge_bot_ids`，并无相应 CLI 参数。使用相同默认构造方式，TGBridge 类型的机器人消息被忽略。
-- 显式配置受信任机器人 ID 的测试夹具中，受信任机器人消息只投递一次，标记为 `minecraft-relay`；未授权机器人及本机器人被拒绝，处理重复更新为零，不向原 Telegram 群组回显。
+- 显式配置受信任机器人 ID 的测试夹具中，受信任机器人消息只创建一次向 MSN 的发送任务，历史记录标记为 `minecraft-relay`；未授权机器人及本机器人被拒绝，处理重复更新为零，不向原 Telegram 群组回显。
 - 默认 Minecraft 身份控制仍以 `minecraft_identity_not_enabled` 拒绝；不得使用 TGBridge 聊天文本、昵称或离线 UUID 作为玩家身份凭据。
 
 这些结论只证明已测试的本地逻辑，并不代表真实 Telegram 机器人之间可收发消息。实际联机前须验证 bot-to-bot 权限和专用测试群组。
