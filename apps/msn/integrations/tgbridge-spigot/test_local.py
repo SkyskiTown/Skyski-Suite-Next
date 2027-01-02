@@ -161,8 +161,11 @@ def main():
     with tempfile.TemporaryDirectory(prefix="skyski-spigot-") as directory:
         server = Path(directory)
         plug = server / "plugins"; plug.mkdir()
-        shutil.copyfile(args.dist / "tgbridge-0.9.14-skyski-spigot.1.jar", plug / "tgbridge.jar")
-        shutil.copyfile(args.dist / "KotlinMC-2.2.20.jar", plug / "KotlinMC.jar")
+        # Current builds isolate both platform packages; accept the historical
+        # flat Spigot distribution as well for replaying prior evidence.
+        dist = args.dist / "spigot" if (args.dist / "spigot").is_dir() else args.dist
+        shutil.copyfile(dist / "tgbridge-0.9.14-skyski-spigot.1.jar", plug / "tgbridge.jar")
+        shutil.copyfile(dist / "KotlinMC-2.2.20.jar", plug / "KotlinMC.jar")
         config = plug / "tgbridge"; config.mkdir()
         config.joinpath("config.yml").write_text(f'''botToken: "{TOKEN}"
 chats:

@@ -8,7 +8,7 @@
 
 ## Experimental TGBridge Spigot 26.4 port
 
-See the [port and local acceptance instructions](integrations/tgbridge-spigot/README.md). The live command accepts repeated explicit `--bridge-bot-id` options, never Minecraft identity proof. Real external interoperability remains pending.
+The build produces the byte-identical upstream Paper JAR and a separate Spigot adapter JAR, preserving every upstream non-platform entry except the two packaging descriptors. See the [port and local acceptance instructions](integrations/tgbridge-spigot/README.md). The live command accepts repeated explicit `--bridge-bot-id` options, never Minecraft identity proof. Real external interoperability remains pending.
 
 ## Next steps
 

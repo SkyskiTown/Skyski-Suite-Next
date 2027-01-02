@@ -52,3 +52,13 @@ The original external Node protocol library had no complete 26.4 data support, s
 - No general production release or security audit is claimed. This is a verified local compatibility milestone.
 
 The Suite run CLI now explicitly permits selected TGBridge bot IDs with `--bridge-bot-id`; defaults deny all other bots, and the router still distinguishes relayed messages from verified platform identities.
+
+## Follow-up: preserve upstream and support both platforms
+
+The independent Skyski integration now emits separate `paper/` and `spigot/` installation directories; it does not modify upstream source or depend on an upstream PR. The official Paper JAR is copied and verified byte-for-byte (SHA-256 `1617d30e24c9fd3449f1898478500e2166a725cb8a478eb133c6cb10106e4dab`); the Spigot artifact is unchanged from the runtime-tested SHA-256 above. A generated `preservation.json` documents the exact removed platform entries and added-entry count:
+
+- 1,146 unique upstream non-platform entries preserved exactly, including all 309 common classes, shared resources, transport and metadata.
+- 34 Paper-specific entries removed exclusively in the Spigot artifact; two packaging descriptors (`plugin.yml` and `META-INF/MANIFEST.MF`) replaced there.
+- Six new packaging preservation regression tests; all 91 MSN tests passed. The real dual-platform build succeeded against the supplied Spigot 26.4 jar, and both artifacts were compared byte-for-byte to their respective originals.
+
+The Paper package has not been newly runtime-tested; its original compatibility and optional features are not changed by this integration. No new server runtime or real external accounts were used in this packaging-only follow-up. The prior Spigot runtime acceptance applies to the identical Spigot JAR, not to additional server versions or missing Paper-specific modules.

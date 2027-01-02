@@ -15,7 +15,7 @@
 
 ## Spigot 26.4 的 TGBridge 实验移植
 
-保留 TGBridge 0.9.14 官方桥接核心的 Spigot 平台适配器、可复现构建及隔离验收脚本见 [移植说明](integrations/tgbridge-spigot/README.md)。实际运行时可通过重复的 `--bridge-bot-id` 参数显式允许已核实的 TGBridge 机器人；默认不允许任何桥接机器人，不代表 Minecraft 玩家身份验证。真实外部三端互联仍须单独验收。
+TGBridge 0.9.14 原版 Paper（原 JAR 逐字节不变）与 Spigot（仅增补独立适配层、保留全部非平台文件）的双平台可复现构建及隔离验收脚本见 [移植说明](integrations/tgbridge-spigot/README.md)。实际运行时可通过重复的 `--bridge-bot-id` 参数显式允许已核实的 TGBridge 机器人；默认不允许任何桥接机器人，不代表 Minecraft 玩家身份验证。真实外部三端互联仍须单独验收。
 
 ## 用途
 
