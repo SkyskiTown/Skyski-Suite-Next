@@ -1,0 +1,80 @@
+[
+  {
+    "name": "adventure-api-5.1.1.jar",
+    "url": "https://repo.maven.apache.org/maven2/net/kyori/adventure-api/5.1.1/adventure-api-5.1.1.jar",
+    "sha256": "49d02d47ef545ad1058f34a7582ce7d1dd08bb7a4e6e058b6422c16c9b8b0ec9",
+    "bundle": true
+  },
+  {
+    "name": "adventure-key-5.1.1.jar",
+    "url": "https://repo.maven.apache.org/maven2/net/kyori/adventure-key/5.1.1/adventure-key-5.1.1.jar",
+    "sha256": "aefccd80a8b228d23286c0eae8e33388e9c6a03e27ca0ed5d2557e6bc2104909",
+    "bundle": true
+  },
+  {
+    "name": "adventure-text-minimessage-5.1.1.jar",
+    "url": "https://repo.maven.apache.org/maven2/net/kyori/adventure-text-minimessage/5.1.1/adventure-text-minimessage-5.1.1.jar",
+    "sha256": "59d34dd7a41835ff8d758f2215505870fe594286f2841a502d0512f25410e4f4",
+    "bundle": true
+  },
+  {
+    "name": "adventure-text-serializer-gson-5.1.1.jar",
+    "url": "https://repo.maven.apache.org/maven2/net/kyori/adventure-text-serializer-gson/5.1.1/adventure-text-serializer-gson-5.1.1.jar",
+    "sha256": "91b1ce71731ad88cb0016a18877a7387b95cf7636876080314c47ea28ab70f7e",
+    "bundle": true
+  },
+  {
+    "name": "adventure-text-serializer-json-5.1.1.jar",
+    "url": "https://repo.maven.apache.org/maven2/net/kyori/adventure-text-serializer-json/5.1.1/adventure-text-serializer-json-5.1.1.jar",
+    "sha256": "c553b169745b82eb1650215b9acea8d865ab3b45020752b4cd025dc92852115f",
+    "bundle": true
+  },
+  {
+    "name": "adventure-text-serializer-legacy-5.1.1.jar",
+    "url": "https://repo.maven.apache.org/maven2/net/kyori/adventure-text-serializer-legacy/5.1.1/adventure-text-serializer-legacy-5.1.1.jar",
+    "sha256": "8395b3b3a594574ae767b24c15e082360bca1c314de13af6f5eb3a7da6bdf888",
+    "bundle": true
+  },
+  {
+    "name": "adventure-text-serializer-commons-5.1.1.jar",
+    "url": "https://repo.maven.apache.org/maven2/net/kyori/adventure-text-serializer-commons/5.1.1/adventure-text-serializer-commons-5.1.1.jar",
+    "sha256": "72ecc76402b31222e7fe07ca4199153c66160bc5b9f682f8a1fa314837554ac8",
+    "bundle": true
+  },
+  {
+    "name": "option-1.1.0.jar",
+    "url": "https://repo.maven.apache.org/maven2/net/kyori/option/1.1.0/option-1.1.0.jar",
+    "sha256": "97b69b4b17dfe02217c9131ad342564cbc9aebd04c75eb689639b5f78fd4b11c",
+    "bundle": true
+  },
+  {
+    "name": "annotations-26.1.0.jar",
+    "url": "https://repo.maven.apache.org/maven2/org/jetbrains/annotations/26.1.0/annotations-26.1.0.jar",
+    "sha256": "ebc7aec252ed0c7d2d04c039d7f00e69f7b86b1f493c741d67b3ef31b986b054",
+    "bundle": false
+  },
+  {
+    "name": "jspecify-1.0.0.jar",
+    "url": "https://repo.maven.apache.org/maven2/org/jspecify/jspecify/1.0.0/jspecify-1.0.0.jar",
+    "sha256": "1fad6e6be7557781e4d33729d49ae1cdc8fdda6fe477bb0cc68ce351eafdfbab",
+    "bundle": false
+  },
+  {
+    "name": "auto-service-annotations-1.1.1.jar",
+    "url": "https://repo.maven.apache.org/maven2/com/google/auto/service/auto-service-annotations/1.1.1/auto-service-annotations-1.1.1.jar",
+    "sha256": "16a76dd00a2650568447f5d6e3a9e2c809d9a42367d56b45215cfb89731f4d24",
+    "bundle": false
+  },
+  {
+    "name": "tgbridge-0.9.14-paper.jar",
+    "url": "https://cdn.modrinth.com/data/QI59B2cO/versions/EcreOP6R/tgbridge-0.9.14-paper.jar",
+    "sha256": "1617d30e24c9fd3449f1898478500e2166a725cb8a478eb133c6cb10106e4dab",
+    "bundle": false
+  },
+  {
+    "name": "KotlinMC-2.2.20.jar",
+    "url": "https://cdn.modrinth.com/data/5Z9kTs3P/versions/UKOogiGF/KotlinMC-2.2.20.jar",
+    "sha256": "9327731da563386fa9d73ec214a6696e8811d47e7828ef32d285589ff10419d4",
+    "bundle": false
+  }
+]

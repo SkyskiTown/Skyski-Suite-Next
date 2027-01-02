@@ -6,7 +6,7 @@
 
 1. 三组件真实 HTTPS 联调和整套 Linux 联合 Docker 部署验收均已通过。等待 Pillow 13.1.0 安全修复正式发行（上游计划 2027-01-02），升级并重跑安全审计。
 2. 保留新 MSN 原有独立运行能力，重新完成真实 CrossTalk/Telegram 联机、Telegram 掉线恢复及长时间运行；使用隔离测试账号、群组和外部 Secrets，公开日志不包含凭据或用户消息。
-3. 完成现有 TGBridge 的可信 Minecraft 对接、Windows 原生一键安装/自启及 Debian Docker 正式部署。
+3. 已完成现有 TGBridge 0.9.14 的 [Spigot 26.4 实验移植与本地双向通信验收](docs/TGBRIDGE-SPIGOT-PORT-2027-01-02.md)；真实外部互联、可信 Minecraft UUID 对接、Windows 原生一键安装/自启及 Debian Docker 正式部署仍待验收。
 4. 重新审计升级迁移、权限撤销及完整业务流程。历史代码仅用于回溯，不覆盖当前部署数据。
 
 ## 组件

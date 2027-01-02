@@ -57,3 +57,7 @@ org.bukkit.command.CommandException: Cannot execute command 'tgbridge' in plugin
 3. 在隔离的真实 Telegram/CrossTalk 测试账号及可达的 online-mode 服务中重做双向消息、跨房间隔离、重复/循环、可信 UUID 双方验证及断线恢复。
 
 本次只记录测试事实，不修改业务代码、依赖、插件源代码或正式部署配置，不把失败或未运行项目标记为通过。
+
+## 后续移植
+
+原始官方 Paper 版失败记录保留。后续完成的 Spigot 兼容层及隔离实测见 [TGBridge Spigot 移植验收](TGBRIDGE-SPIGOT-PORT-2027-01-02.md)；真实外部三端互联及可信 Minecraft UUID 尚待验收。

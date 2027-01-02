@@ -6,6 +6,10 @@
 
 **Experimental development version — not production-ready.** The clean rewrite includes a direct CrossTalk MSNP9/TWN driver, roster synchronization, private Switchboard management, Telegram group adapter, durable router and supervised runtime. Three dedicated CrossTalk accounts passed real login, mutual contact setup, persistent nonempty roster, online presence, bidirectional private text, /rooms, /join, /switch, /leave controls, same-room MSN fanout without sender echo, and cross-room isolation on Windows GitHub Actions on 2026-12-20. Bidirectional relay involving two real private non-topic Telegram test groups and two MSN contacts, including cross-room isolation, also passed. Live contact add/remove/block/unblock and verified reverse-applicant automatic addition also passed. Sustained production operation remains unverified. Local protocol/socket and simulated API tests are not evidence of live message delivery.
 
+## Experimental TGBridge Spigot 26.4 port
+
+See the [port and local acceptance instructions](integrations/tgbridge-spigot/README.md). The live command accepts repeated explicit `--bridge-bot-id` options, never Minecraft identity proof. Real external interoperability remains pending.
+
 ## Next steps
 
 1. Live three-account CrossTalk login, roster, bidirectional private messages, room fanout and isolation passed; live bidirectional relay using a dedicated Telegram test group passed; real CrossTalk offline catch-up, restart persistence, and supervised reconnect after a real socket interruption also passed; two live Telegram groups and their isolation passed; verify sustained two-worker operation and remaining administration and integration requirements.

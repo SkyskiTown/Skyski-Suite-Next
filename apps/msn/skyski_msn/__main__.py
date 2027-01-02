@@ -30,6 +30,8 @@ def main(argv=None):
     live=sub.add_parser("run",help="Explicit experimental live group bridge")
     legacy_options(live)
     live.add_argument("--bot-id",type=int,required=True)
+    live.add_argument("--bridge-bot-id",type=int,action="append",default=[],
+                      help="Explicit trusted TGBridge bot ID; repeat for multiple bots (not player identity)")
     live.add_argument("--state-dir",default="state")
     live.add_argument("--port",type=int,default=8776)
     tg=sub.add_parser("preflight-telegram",help="Read-only identity, webhook and group checks")
@@ -73,7 +75,8 @@ def main(argv=None):
         runtime=None
         try:
             if args.action=="run":
-                bot=TelegramBot(os.environ.get("SKYSKI_TELEGRAM_TOKEN"),args.bot_id)
+                bot=TelegramBot(os.environ.get("SKYSKI_TELEGRAM_TOKEN"),args.bot_id,
+                                bridge_bot_ids=args.bridge_bot_id)
                 runtime=Runtime(router,bot,lambda:CrossTalkDriver(router,account,endpoints(),passport()),password)
             with AdminServer(router,os.environ.get("SKYSKI_MSN_ADMIN_KEY"),args.port,runtime=runtime,
                              gateway_key=os.getenv("SKYSKI_MSN_GATEWAY_KEY",""),

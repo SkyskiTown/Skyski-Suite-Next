@@ -13,6 +13,10 @@
 3. MSN 与 Telegram 的双端身份绑定、解除绑定及名称优先级已实现，Telegram 发起 → MSN 接受与 MSN 发起 → Telegram 接受的真实双端专项验收均通过；Minecraft 的可信服务端适配器、TGBridge 实际互联与 Console SSO/二步验证仍待完成。
 4. 验收真实断线恢复、Windows 一键安装、Debian Docker 正式部署及其余需求。
 
+## Spigot 26.4 的 TGBridge 实验移植
+
+保留 TGBridge 0.9.14 官方桥接核心的 Spigot 平台适配器、可复现构建及隔离验收脚本见 [移植说明](integrations/tgbridge-spigot/README.md)。实际运行时可通过重复的 `--bridge-bot-id` 参数显式允许已核实的 TGBridge 机器人；默认不允许任何桥接机器人，不代表 Minecraft 玩家身份验证。真实外部三端互联仍须单独验收。
+
 ## 用途
 
 一个 CrossTalk 机器人账号与多个 Telegram 群组互联。机器人以一对一私聊为 MSN 联系人的入口。每一个互联房间对应一个独立群组，不使用 Telegram 私聊、频道或话题作为转发目标。不接入 Email 聊天。
